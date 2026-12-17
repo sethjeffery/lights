@@ -15,12 +15,12 @@ const puzzles=[
  ['Spectrum shift','Turn the prism a quarter-turn at a time.','A prism separates wavelengths by refraction. This grid exaggerates dispersion into three colour lanes.',[source(1,4,7),tile('prism',7,4,{turn:1}),target(7,1,1),target(12,4,2),target(7,7,4)]],
  ['Switch tracks','Drag the mirrors along their rails.','Sliding a mirror moves the reflected ray without changing its angle. Tap to step, or use the arrow keys.',[source(1,6,4),slide(4,6,'x',3,9,1),slide(8,4,'y',1,5,1),target(12,2,4),block(10,6)]],
  ['Colour wheel','Turn each filter to select a colour.','A filter transmits selected colours and absorbs others. Red and blue light add to make magenta.',[source(1,2,7),tile('filter',4,2,{turn:1}),source(1,6,7),tile('filter',4,6,{turn:0}),mirror(8,6,1),split(8,2,1),target(12,2,5)]],
- ['Light pipe','Route light into the wired port.','Optical fibres guide light around bends by total internal reflection. Follow the cable to its output.',[source(1,5,2),slide(4,5,'x',3,8,1),wire(7,2,10,6,3),target(10,1,2),block(8,4),block(9,4)]],
- ['Keep clear','Keep the beam away from the explosive.','The striped charge trips on contact with light. Align the far mirror before sending light across.',[source(12,6,1,2),mirror(9,6,1),mirror(9,2,1),tile('bomb',12,2),target(1,2,1),block(8,5)]],
- ['Meltdown','Focus both sources on the ice.','Absorbed light transfers energy. One source cannot overcome cooling here. The two half-strength beams together melt the barrier.',[source(1,3,1),source(8,7,4,3),split(8,3),tile('ice',10,3),target(12,3,5)]],
+ ['Light pipe','Route light into the wired port.','Optical fibres guide light around bends by total internal reflection. Follow the cable to its output.',[source(1,5,2),slide(4,5,'x',3,8,1),tile('wire',7,2,{endX:10,endY:6,dir:3,input:3}),target(10,1,2),block(8,4),block(9,4)]],
+ ['Keep clear','Guide the beam to its receiver.','A charge detonates after half a second of steady light. A blast can clear a wooden block or break a wooden emitter or receiver.',[source(12,6,1,2),mirror(9,6,1),mirror(9,2,1),tile('bomb',12,2),target(1,2,1),block(8,5)]],
+ ['Meltdown','Focus both sources on the ice.','Absorbed light transfers energy. Combine the red and blue beams to match the magenta ice.',[source(1,3,1),source(8,7,4,3),split(8,3),tile('ice',10,3,{color:5}),target(12,3,5)]],
  ['Photo finish','Power the sensor to open the shutter.','A photoelectric sensor converts incoming light into an electrical signal. Follow the dashed control cable.',[source(1,2,2),mirror(5,2,1),tile('sensor',5,6),source(7,5,4),tile('gate',9,5),target(12,5,4)]],
  ['Motor control','Use light to turn the motorised mirror.','The sensor switches a motor on. Electrical energy drives the mirror through a quarter-turn.',[source(1,2,1),mirror(5,2,1),tile('sensor',5,6),source(7,5,2),tile('motor',10,5),target(10,1,2)]],
- ['In the clear','Thread the moving shutter.','A moving opaque shutter interrupts a beam. Set the path, then wait for the opening.',[source(1,6,4),slide(3,6,'x',2,8,1),tile('shutter',7,4),mirror(7,2),target(12,2,4),block(9,5)]],
+ ['In the clear','Thread the moving shutter.','A moving opaque shutter interrupts a beam. Set the path, then wait for the opening.',[source(1,6,4),slide(3,6,'x',2,8,1),tile('shutter',7,4,{dir:1}),mirror(7,2),target(12,2,4),block(9,5)]],
  ['Night shift','Bring the workshop online.','Route the blue control beam to its sensor. Guide the filtered main beam through the fibre to the motorised mirror.',[source(0,6,4),slide(2,6,'x',1,5,1),tile('sensor',4,2),source(0,1,7),tile('filter',3,1,{turn:0}),wire(7,1,8,5,0),tile('motor',11,5),target(11,1,2),tile('bomb',13,2),block(6,3),block(7,3)]]
 ];
 
@@ -38,7 +38,7 @@ const introductions = {
   'Switch tracks': [['slider', 'Track mirror', 'Drag this mirror along its rail, or tap it to move one space. Its angle stays the same.']],
   'Colour wheel': [['filter', 'Colour filter', 'Tap to change the filter. Only the selected colour can pass through.']],
   'Light pipe': [['wire', 'Optical fibre', 'Aim light into this port. The fibre guides it around bends to the other end.']],
-  'Keep clear': [['bomb', 'Light-sensitive charge', 'Keep every beam clear of this charge, even while a mirror is turning.']],
+  'Keep clear': [['bomb', 'Light-sensitive charge', 'Steady light for half a second ignites a charge. Nearby charges and wooden pieces are affected by its blast.']],
   'Meltdown': [['ice', 'Ice barrier', 'Bring both beams to the ice and hold them there. The energy it absorbs will melt it.']],
   'Photo finish': [
     ['sensor', 'Light sensor', 'Shine light here to send an electrical signal along the dashed cable.'],

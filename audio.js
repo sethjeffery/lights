@@ -3,7 +3,7 @@ const labAudio = (() => {
   let enabled = true;
   try { enabled = localStorage.getItem('beamworks.sound') !== 'off'; } catch {}
   let context, master, noiseBuffer;
-  const notes = [0, 4, 7, 9, 14];
+  const hums = new Map();
   const floor = .0001;
 
   function unlock() {
@@ -52,6 +52,7 @@ const labAudio = (() => {
   function noise(time, duration, volume, start, end, type = 'bandpass') {
     const source = context.createBufferSource();
     source.buffer = noiseBuffer;
+    source.loop = true;
     const filter = context.createBiquadFilter();
     filter.type = type;
     filter.frequency.setValueAtTime(start, time);
@@ -66,15 +67,10 @@ const labAudio = (() => {
     tone(t + .085, hz, hz, .54, volume * .13);
   }
 
-  function play(effect, note = 0, delay = 0) {
+  function play(effect, duration = .48) {
     if (!enabled || !output || context.state !== 'running') return;
-    const t = context.currentTime + .008 + delay;
+    const t = context.currentTime + .008;
     switch (effect) {
-      case 'receiver': {
-        const semitones = notes[note % notes.length] + 12 * Math.floor(note / notes.length);
-        chime(t, 392 * 2 ** (semitones / 12), .18);
-        break;
-      }
       case 'turn':
         noise(t, .07, .17, 2100, 680);
         tone(t, 250, 110, .10, .09, 'triangle');
@@ -96,17 +92,54 @@ const labAudio = (() => {
       case 'win':
         [196, 246.94, 293.66, 392].forEach((hz, i) => tone(t + i * .07, hz, hz, .65, .055, 'triangle', .025));
         break;
+      case 'fuse': noise(t, duration, .12, 4600, 1900); break;
       case 'enable': chime(t, 523.25, .09); break;
     }
   }
+  function receiver(index, lit) {
+    const current = hums.get(index);
+    if (!enabled || !output || context.state !== 'running') return;
+    if (lit && !current) {
+      const gain = context.createGain();
+      const t = context.currentTime;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.setTargetAtTime(.016, t, .38);
+      gain.connect(output);
+      let hz = 82.407 * 1.5 ** index;
+      while (hz > 330) hz /= 2;
+      const voices = [1, 2, 3].map((harmonic, i) => {
+        const osc = context.createOscillator(), weight = context.createGain();
+        osc.frequency.value = hz * harmonic;
+        weight.gain.value = [1, .14, .025][i];
+        osc.connect(weight); weight.connect(gain); osc.start(t);
+        osc.onended = () => { osc.disconnect(); weight.disconnect(); if(i===2)gain.disconnect(); };
+        return osc;
+      });
+      hums.set(index,{gain,voices});
+    } else if (lit && current?.releaseTimer !== undefined) {
+      clearTimeout(current.releaseTimer);
+      current.releaseTimer = undefined;
+      current.gain.gain.setTargetAtTime(.016, context.currentTime, .38);
+    } else if (!lit && current) release(index);
+  }
+  function release(index) {
+    const voice=hums.get(index);
+    if (voice.releaseTimer !== undefined) return;
+    voice.gain.gain.setTargetAtTime(0,context.currentTime,.19);
+    voice.releaseTimer=setTimeout(()=>{
+      voice.voices.forEach(osc=>osc.stop());
+      hums.delete(index);
+    },1200);
+  }
+  function quiet() { for(const index of hums.keys())release(index); }
   function toggle() {
     enabled = !enabled;
-    if (enabled) unlock();
+    if (enabled) unlock(); else quiet();
     if (master) master.gain.setTargetAtTime(enabled ? .72 : 0, context.currentTime, .012);
     try { localStorage.setItem('beamworks.sound', enabled ? 'on' : 'off'); } catch {}
     if (enabled) play('enable');
   }
-  return { unlock, play, toggle, get enabled() { return enabled; } };
+  return { unlock, play, toggle, receiver, quiet, get enabled() { return enabled; } };
 })();
 
 document.addEventListener('pointerdown', labAudio.unlock, {capture:true, passive:true});
