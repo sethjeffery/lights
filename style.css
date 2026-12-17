@@ -160,3 +160,26 @@ header{background:linear-gradient(110deg,#203434,#152327 66%);box-shadow:0 2px 8
 .menuActions button{border-radius:10px;box-shadow:inset 0 1px #ffffff18,0 4px 0 #081619}.menuActions .primary{box-shadow:inset 0 1px #edffcb,0 4px 0 #547348}
 #designer #palette{scrollbar-width:none}
 #designer #palette::-webkit-scrollbar{display:none}
+:root{--nav-height:60px;background:#101b1d}
+body{min-height:100svh;padding-top:var(--nav-height);background:radial-gradient(ellipse at 87% -10%,#284641 0,transparent 47%) top center / 100% 100svh no-repeat}
+header{position:fixed;inset:0 0 auto;z-index:10;height:var(--nav-height);background:none;border:0;box-shadow:none}
+header{pointer-events:none}header button{pointer-events:auto}
+.arcade,#game,#designer{--available-height:calc(100svh - var(--nav-height))}
+.arcade{min-height:var(--available-height)}
+#game,#designer{height:var(--available-height)}
+@property --chapter-ink{syntax:"<color>";inherits:true;initial-value:#9ae5dc}
+#library{transition:--chapter-ink 390ms ease}
+.chapterWindow,.cardWindow{position:relative;overflow:clip}
+.chapterWindow{flex:1;min-width:0}
+.chapterWindow .chapterSlide{width:100%}
+.chapterWindow>.outgoingChapter,.cardWindow>.outgoingChapter{position:absolute;inset:0;width:100%;pointer-events:none}
+.chapterCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cardWindow{padding-bottom:4px;overflow-clip-margin:4px}
+#dots button::after{transition:width 310ms ease,background-color 390ms ease}
+@media(max-width:760px){.chapterCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:520px){:root{--nav-height:36px}}
+@media(prefers-reduced-motion:reduce){#library,#dots button::after{transition:none}}
+
+/* Let the home scene fill the viewport behind the fixed navigation. */
+#menu{margin-top:calc(-1 * var(--nav-height))}
+#menu .arcade{min-height:100svh;padding-top:var(--nav-height)}

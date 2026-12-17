@@ -9,7 +9,7 @@ const exhibits = [
 let browsingChapter=0;
 function library(){
  show('library');
- changeChapter(Math.floor(level/8));
+ changeChapter(Math.floor(level/8),false);
 }
 function drawPlate(canvas,board,width,height,paint) {
  const scale=2;
@@ -67,7 +67,28 @@ function drawExhibit(){
    }
  });
 }
-function changeChapter(number){
+let chapterMotion=[];
+function snapshotPanel(panel){
+ const snapshot=panel.cloneNode(true);
+ snapshot.removeAttribute('id');
+ for(const element of snapshot.querySelectorAll('[id]'))element.removeAttribute('id');
+ const originals=panel.querySelectorAll('canvas');
+ snapshot.querySelectorAll('canvas').forEach((canvas,i)=>canvas.getContext('2d').drawImage(originals[i],0,0));
+ snapshot.classList.add('outgoingChapter');
+ snapshot.style.setProperty('--chapter-ink',exhibits[browsingChapter][1]);
+ snapshot.inert=true;
+ snapshot.setAttribute('aria-hidden','true');
+ panel.before(snapshot);
+ return snapshot;
+}
+function changeChapter(number,animate=true){
+ for(const {old,enter,exit} of chapterMotion){enter.cancel();exit.cancel();old.remove();}
+ chapterMotion=[];
+ const direction=Math.sign(number-browsingChapter);
+ const slide=animate&&direction&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const panels=[$('chapterArt').parentElement,$('cards')];
+ const outgoing=slide?panels.map(snapshotPanel):[];
+
  browsingChapter=(number+chapters.length)%chapters.length;
  const first=browsingChapter*8, group=puzzles.slice(first,first+8);
  const completed=group.filter((_,index)=>cleared.includes(first+index)).length;
@@ -90,7 +111,14 @@ function changeChapter(number){
    previewBoard(btn.querySelector('canvas'),layout);
    btn.onclick=()=>start(id);$('cards').append(btn);
  });
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('cards').animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:190});
+ if(slide)chapterMotion=panels.map((panel,i)=>{
+   const old=outgoing[i];
+   const timing={duration:390,easing:'cubic-bezier(.24,.78,.28,1)'};
+   const enter=panel.animate([{transform:'translateX('+direction*104+'%)'},{transform:'translateX(0)'}],timing);
+   const exit=old.animate([{transform:'translateX(0)'},{transform:'translateX('+direction*-104+'%)'}],timing);
+   exit.onfinish=()=>old.remove();
+   return {old,enter,exit};
+ });
 }
 chapters.forEach((name,i)=>{
  const btn=document.createElement('button');btn.setAttribute('aria-label','Chapter '+(i+1)+', '+name);btn.title=name;btn.onclick=()=>changeChapter(i);$('dots').append(btn);

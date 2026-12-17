@@ -351,7 +351,7 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
-function show(which){labAudio.quiet();simulationTime=0;blasts=[];fuseSparks=[];failedAt=0;drag=null;screen=which;for(const id of ['menu','library','game','customLevels','designer'])$(id).hidden=id!==which;$('browse').hidden=which==='library';$('inputs').inert=false;$('overlay').hidden=true}
+function show(which){labAudio.quiet();simulationTime=0;blasts=[];fuseSparks=[];failedAt=0;drag=null;screen=which;for(const id of ['menu','library','game','customLevels','designer'])$(id).hidden=id!==which;$('inputs').inert=false;$('overlay').hidden=true}
 function mainMenu(){show('menu');state='play';parts=prepare(demo);particles=[];powered=false}
 function start(i,introduce=true,custom=null){customPuzzle=custom;$('exitTest').hidden=!custom;level=i;show('game');state='play';parts=prepare(activePuzzle()[3]);particles=[];powered=false;elapsed=hold=0;$('num').textContent=custom?'Test':String(i+1).padStart(2,'0')+' / '+puzzles.length;$('title').textContent=activePuzzle()[0];$('instruction').textContent=activePuzzle()[1];$('mechanic').textContent='';$('inputs').replaceChildren();
  for(const p of parts)if(rotatable.includes(p.kind)||p.kind==='slider'){const btn=document.createElement('button');btn.className='hit';btn.dataset.id=p.id;btn.title=btn.ariaLabel=(names[p.kind]||p.kind)+' · '+(p.kind==='slider'?'slide':'rotate');btn.onfocus=btn.onpointerenter=()=>$('mechanic').textContent=btn.title;btn.onblur=btn.onpointerleave=()=>$('mechanic').textContent='';
@@ -397,7 +397,7 @@ function victoryFireworks(now){
 }
 $('backMenu').onclick=mainMenu;
 $('help').onclick=()=>{if(state!=='play')return;state='paused';labAudio.quiet();overlay('Field note',activePuzzle()[2],'Resume',()=>{state='play';$('overlay').hidden=true;$('inputs').inert=false})};
-$('reset').onclick=()=>start(level,false,customPuzzle);$('home').onclick=mainMenu;$('select').onclick=$('browse').onclick=()=>library();$('play').onclick=()=>{const next=puzzles.findIndex((_,i)=>!cleared.includes(i));start(Math.max(0,next))};
+$('reset').onclick=()=>start(level,false,customPuzzle);$('home').onclick=mainMenu;$('select').onclick=()=>library();$('play').onclick=()=>{const next=puzzles.findIndex((_,i)=>!cleared.includes(i));start(Math.max(0,next))};
 function updateSoundButton(){
  const button=$('sound');
  button.setAttribute('aria-pressed',String(labAudio.enabled));
