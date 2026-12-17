@@ -183,12 +183,12 @@ practiceBoards[8][4]=['Watch both ways',[
  source(8,1,2,0),target(12,1,2),target(1,2,1),block(4,7)
 ]];
 practiceBoards[8][5]=['Restricted crossing',[
- source(0,4,2),split(4,4),tile('bomb',4,3),tile('bomb',5,2),tile('bomb',6,1),block(7,1),
+ source(0,7,2),split(4,4),tile('bomb',4,3),tile('bomb',5,2),tile('bomb',6,2),block(7,1),
  source(0,1,1),target(12,1,1),target(12,4,2),
- tile('bomb',4,6),source(5,7,4),target(12,7,4)
+ tile('bomb',4,6),source(5,7,4),target(12,7,4),mirror(2,7),mirror(2,4,1)
 ]];
 practiceBoards[8][6]=['The quiet route',[
- source(0,5,7),mirror(3,5),filter(3,3,6),tile('wire',3,1,{input:3,endX:9,endY:5,dir:0}),
+ source(0,5,7),mirror(3,5,1),filter(3,3,6),tile('wire',3,1,{input:3,endX:9,endY:5,dir:0}),
  block(10,5),target(13,5,6),
  source(4,7,1),mirror(6,7),tile('bomb',6,4,{fuseX:10,fuseY:6}),tile('bomb',10,6),
  tile('bomb',3,7),source(2,6,4,3),target(2,2,4)
@@ -206,8 +206,8 @@ practiceBoards[13][5][1].push(block(6,0),block(8,3)); // Twin workshops: require
 const routeNotes={
  'Buried cable':'Send red down into the fibre inlet. The blue beam lights a charge whose fuse reaches the wood blocking the outlet.',
  'Watch both ways':'The charge can destroy the green emitter. Set the upper mirror before sending red up to it.',
- 'Restricted crossing':'The upper chain clears the red route. The lower charge threatens the blue emitter.',
- 'The quiet route':'The cyan pane feeds the fibre from below. Use the red beam and fuse to clear the outlet without damaging the blue emitter.'
+ 'Restricted crossing':'Set the splitter to reflect upwards before turning the entry mirror at the bottom. The upper chain clears the red route.',
+ 'The quiet route':'The white beam already reaches the fibre through the cyan pane. Use the red beam and fuse to clear the outlet. Turning the white beam down threatens the blue emitter.'
 };
 
 const openingPuzzles = puzzles.splice(0);
