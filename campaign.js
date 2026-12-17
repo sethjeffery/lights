@@ -74,13 +74,13 @@ const practiceBoards = [
   ["Spool room",[{"kind":"emitter","x":12,"y":2,"color":2,"dir":2},{"kind":"mirror","x":8,"y":2,"turn":1},{"kind":"mirror","x":8,"y":0,"turn":1},{"kind":"mirror","x":11,"y":0,"turn":1},{"kind":"wire","x":11,"y":1,"endX":8,"endY":6,"dir":2,"input":1},{"kind":"slider","x":2,"y":6,"axis":"x","min":2,"max":4,"turn":1},{"kind":"wire","x":4,"y":7,"endX":5,"endY":1,"dir":1,"input":1},{"kind":"splitter","x":5,"y":4,"turn":0},{"kind":"mirror","x":3,"y":4,"turn":1},{"kind":"receiver","x":3,"y":0,"color":2},{"kind":"mirror","x":5,"y":5,"turn":1},{"kind":"receiver","x":9,"y":5,"color":2},{"kind":"mirror","x":4,"y":0,"turn":1},{"kind":"block","x":4,"y":3},{"kind":"mirror","x":8,"y":3,"turn":1},{"kind":"mirror","x":7,"y":3,"turn":0},{"kind":"block","x":7,"y":1},{"kind":"mirror","x":1,"y":5,"turn":0},{"kind":"mirror","x":1,"y":4,"turn":1},{"kind":"mirror","x":2,"y":4,"turn":1},{"kind":"mirror","x":2,"y":1,"turn":0},{"kind":"block","x":1,"y":1}]]
  ],
  [
-  ["Safety catch",[{"kind":"emitter","x":1,"y":4,"dir":0,"color":1},{"kind":"bomb","x":5,"y":4},{"kind":"block","x":6,"y":4},{"kind":"receiver","x":11,"y":4,"color":1}]],
+  ["Safety catch",[source(1,6,1),mirror(5,6),tile("bomb",5,4),block(5,3),target(5,0,1)]],
   ["Cautious corner",[{"kind":"emitter","x":0,"y":5,"dir":0,"color":4},{"kind":"mirror","x":3,"y":5,"turn":0},{"kind":"bomb","x":3,"y":2,"fuseX":8,"fuseY":4},{"kind":"bomb","x":8,"y":4},{"kind":"bomb","x":9,"y":3},{"kind":"block","x":8,"y":3},{"kind":"block","x":10,"y":3},{"kind":"emitter","x":5,"y":3,"dir":0,"color":2},{"kind":"receiver","x":13,"y":3,"color":2},{"kind":"mirror","x":5,"y":6,"turn":1},{"kind":"mirror","x":10,"y":5,"turn":0}]],
-  ["Clearance",[{"kind":"emitter","x":1,"y":2,"color":2,"dir":1},{"kind":"mirror","x":1,"y":4,"turn":1},{"kind":"mirror","x":5,"y":4,"turn":0},{"kind":"slider","x":3,"y":6,"axis":"x","min":3,"max":5,"turn":0},{"kind":"mirror","x":10,"y":6,"turn":0},{"kind":"mirror","x":10,"y":1,"turn":1},{"kind":"bomb","x":13,"y":1},{"kind":"mirror","x":7,"y":1,"turn":0},{"kind":"receiver","x":7,"y":5,"color":2},{"kind":"mirror","x":5,"y":3,"turn":1},{"kind":"mirror","x":6,"y":3,"turn":1},{"kind":"mirror","x":6,"y":0,"turn":1},{"kind":"block","x":8,"y":0},{"kind":"mirror","x":0,"y":4,"turn":0},{"kind":"mirror","x":0,"y":1,"turn":1},{"kind":"mirror","x":3,"y":1,"turn":0},{"kind":"block","x":3,"y":3}]],
-  ["Buried cable",[{"kind":"emitter","x":11,"y":4,"color":1,"dir":2},{"kind":"mirror","x":5,"y":4,"turn":1},{"kind":"mirror","x":5,"y":2,"turn":0},{"kind":"mirror","x":3,"y":2,"turn":0},{"kind":"wire","x":3,"y":5,"endX":6,"endY":3,"dir":3,"input":1},{"kind":"mirror","x":6,"y":0,"turn":1},{"kind":"bomb","x":9,"y":0},{"kind":"mirror","x":1,"y":0,"turn":0},{"kind":"mirror","x":1,"y":3,"turn":0},{"kind":"receiver","x":2,"y":3,"color":1},{"kind":"mirror","x":5,"y":5,"turn":0},{"kind":"mirror","x":6,"y":5,"turn":0},{"kind":"block","x":6,"y":6},{"kind":"mirror","x":3,"y":1,"turn":0},{"kind":"mirror","x":2,"y":1,"turn":1},{"kind":"block","x":2,"y":2}]],
-  ["Watch both ways",[{"kind":"emitter","x":3,"y":4,"color":2,"dir":1},{"kind":"mirror","x":3,"y":6,"turn":1},{"kind":"mirror","x":5,"y":6,"turn":0},{"kind":"mirror","x":5,"y":7,"turn":1},{"kind":"mirror","x":9,"y":7,"turn":0},{"kind":"mirror","x":9,"y":5,"turn":1},{"kind":"bomb","x":11,"y":5},{"kind":"mirror","x":5,"y":5,"turn":0},{"kind":"receiver","x":5,"y":3,"color":2},{"kind":"emitter","x":8,"y":2,"color":1,"dir":2},{"kind":"slider","x":4,"y":3,"axis":"y","min":2,"max":3,"turn":0},{"kind":"mirror","x":4,"y":0,"turn":0},{"kind":"receiver","x":8,"y":0,"color":1},{"kind":"mirror","x":2,"y":6,"turn":0},{"kind":"mirror","x":2,"y":3,"turn":1},{"kind":"mirror","x":3,"y":3,"turn":1},{"kind":"mirror","x":3,"y":0,"turn":0},{"kind":"block","x":2,"y":0}]],
-  ["Restricted crossing",[{"kind":"emitter","x":2,"y":6,"color":2,"dir":0},{"kind":"mirror","x":4,"y":6,"turn":0},{"kind":"mirror","x":4,"y":0,"turn":1},{"kind":"mirror","x":8,"y":0,"turn":1},{"kind":"slider","x":7,"y":6,"axis":"x","min":7,"max":8,"turn":0},{"kind":"mirror","x":10,"y":6,"turn":0},{"kind":"mirror","x":10,"y":3,"turn":0},{"kind":"bomb","x":9,"y":3},{"kind":"splitter","x":12,"y":3,"turn":0},{"kind":"receiver","x":12,"y":0,"color":2},{"kind":"mirror","x":13,"y":3,"turn":1},{"kind":"receiver","x":13,"y":0,"color":2},{"kind":"mirror","x":3,"y":0,"turn":1},{"kind":"mirror","x":3,"y":3,"turn":1},{"kind":"mirror","x":0,"y":3,"turn":0},{"kind":"mirror","x":0,"y":1,"turn":1},{"kind":"block","x":2,"y":1},{"kind":"mirror","x":4,"y":7,"turn":0},{"kind":"mirror","x":6,"y":7,"turn":1},{"kind":"mirror","x":6,"y":6,"turn":0},{"kind":"block","x":5,"y":6},{"kind":"mirror","x":10,"y":7,"turn":1},{"kind":"block","x":7,"y":7}]],
-  ["The quiet route",[{"kind":"emitter","x":3,"y":4,"color":4,"dir":2},{"kind":"mirror","x":2,"y":4,"turn":1},{"kind":"mirror","x":2,"y":0,"turn":1},{"kind":"mirror","x":7,"y":0,"turn":1},{"kind":"mirror","x":7,"y":2,"turn":1},{"kind":"wire","x":10,"y":2,"endX":4,"endY":6,"dir":0,"input":0},{"kind":"mirror","x":7,"y":6,"turn":0},{"kind":"mirror","x":7,"y":4,"turn":0},{"kind":"bomb","x":9,"y":4},{"kind":"mirror","x":5,"y":4,"turn":0},{"kind":"mirror","x":5,"y":5,"turn":1},{"kind":"receiver","x":6,"y":5,"color":4},{"kind":"mirror","x":7,"y":7,"turn":1},{"kind":"mirror","x":3,"y":7,"turn":0},{"kind":"block","x":3,"y":5},{"kind":"mirror","x":4,"y":5,"turn":0},{"kind":"mirror","x":4,"y":1,"turn":0},{"kind":"mirror","x":3,"y":1,"turn":1},{"kind":"block","x":3,"y":3},{"kind":"mirror","x":5,"y":2,"turn":0},{"kind":"mirror","x":5,"y":1,"turn":1},{"kind":"block","x":6,"y":1}]]
+  null,
+  null,
+  null,
+  null,
+  null
  ],
  [
   ["Thin ice",[{"kind":"emitter","x":9,"y":2,"color":2,"dir":3},{"kind":"mirror","x":9,"y":0,"turn":1},{"kind":"mirror","x":4,"y":0,"turn":1},{"kind":"mirror","x":4,"y":5,"turn":1},{"kind":"ice","x":10,"y":5,"color":2},{"kind":"receiver","x":11,"y":5,"color":2},{"kind":"mirror","x":1,"y":5,"turn":1},{"kind":"mirror","x":1,"y":7,"turn":0},{"kind":"block","x":4,"y":7},{"kind":"mirror","x":10,"y":0,"turn":0},{"kind":"mirror","x":10,"y":3,"turn":1},{"kind":"block","x":8,"y":3}]],
@@ -159,18 +159,59 @@ practiceBoards[6][1]=['Glass corridor',[
 ]];
 practiceBoards[13][1]=['Colour press',[
  source(0,5,7),filter(3,5,3),split(7,5,0),
- filter(10,5,1),target(13,5,1),
- filter(7,3,2),target(7,0,2),filter(7,7,4)
+ filter(10,5,1),mirror(12,5),target(12,1,1),
+ filter(7,3,2),mirror(7,1,1),target(3,1,2),filter(7,7,4)
 ]];
 practiceBoards[13][4]=['Spectrum exchange',[
  source(0,3,6),mirror(3,3),filter(3,1,5),tile('sensor',3,0),
  source(0,5,7),filter(3,5,6),tile('gate',6,5,{dir:0}),
  tile('wire',8,5,{input:0,endX:10,endY:3,dir:3}),filter(10,2,4),
- target(10,0,4),block(11,5)
+ mirror(10,1,0),target(13,1,4),block(11,5)
 ]];
+
+// Charges in this chapter either clear a required route or threaten an active circuit.
+practiceBoards[8][2]=['Clearance',[
+ source(0,4,1),split(4,4),tile('bomb',4,3),block(5,4),target(12,4,1)
+]];
+practiceBoards[8][3]=['Buried cable',[
+ source(0,2,1),mirror(3,2,1),tile('wire',3,5,{input:1,endX:8,endY:2,dir:0}),
+ block(10,2),target(13,2,1),
+ source(0,6,4),mirror(5,6),tile('bomb',5,5,{fuseX:10,fuseY:3}),tile('bomb',10,3)
+]];
+practiceBoards[8][4]=['Watch both ways',[
+ source(0,5,1),mirror(4,5),mirror(4,2,1),tile('bomb',7,2),
+ source(8,1,2,0),target(12,1,2),target(1,2,1),block(4,7)
+]];
+practiceBoards[8][5]=['Restricted crossing',[
+ source(0,4,2),split(4,4),tile('bomb',4,3),tile('bomb',5,2),tile('bomb',6,1),block(7,1),
+ source(0,1,1),target(12,1,1),target(12,4,2),
+ tile('bomb',4,6),source(5,7,4),target(12,7,4)
+]];
+practiceBoards[8][6]=['The quiet route',[
+ source(0,5,7),mirror(3,5),filter(3,3,6),tile('wire',3,1,{input:3,endX:9,endY:5,dir:0}),
+ block(10,5),target(13,5,6),
+ source(4,7,1),mirror(6,7),tile('bomb',6,4,{fuseX:10,fuseY:6}),tile('bomb',10,6),
+ tile('bomb',3,7),source(2,6,4,3),target(2,2,4)
+]];
+
+// Close routes that reached a receiver while bypassing the key apparatus.
+practiceBoards[7][2][1].push(block(3,5)); // Cable car: stop the lower return.
+practiceBoards[7][3][1].push(block(8,4)); // Double socket: require the fibre pair.
+practiceBoards[11][5][1].push(block(4,1)); // Two engines: require the motor circuit.
+practiceBoards[12][0][1].push(block(10,3)); // Blink: use the approach to the shutter.
+practiceBoards[12][6][1].push(block(7,3)); // Through the gap: do not bypass fibre and shutter.
+
+practiceBoards[13][5][1].push(block(6,0),block(8,3)); // Twin workshops: require both intended routes.
+
+const routeNotes={
+ 'Buried cable':'Send red down into the fibre inlet. The blue beam lights a charge whose fuse reaches the wood blocking the outlet.',
+ 'Watch both ways':'The charge can destroy the green emitter. Set the upper mirror before sending red up to it.',
+ 'Restricted crossing':'The upper chain clears the red route. The lower charge threatens the blue emitter.',
+ 'The quiet route':'The cyan pane feeds the fibre from below. Use the red beam and fuse to clear the outlet without damaging the blue emitter.'
+};
 
 const openingPuzzles = puzzles.splice(0);
 chapterOrder.forEach(chapter=>{
  puzzles.push(openingPuzzles[chapter]);
- for(const [name,board] of practiceBoards[chapter])puzzles.push([name,"Light every receiver.",chapterNotes[chapter],board]);
+ for(const [name,board] of practiceBoards[chapter])puzzles.push([name,"Light every receiver.",routeNotes[name]||chapterNotes[chapter],board]);
 });

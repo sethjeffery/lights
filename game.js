@@ -213,9 +213,10 @@ function fibrePort(g,x,y,face,light,input){
  for(const rib of [-.45,-.39,-.33])rect(g,rib,-.116,.03,.232,'#ad9774',.01);
  rect(g,-.31,-.29,.62,.58,'#506e71',.08);
  rect(g,-.24,-.21,.48,.42,'#192e32',.06);
- const ink=light?colors[light]:'#a4d9d1';
+ const ink=light?colors[light]:input?'#a4e8dc':'#f1c586';
  rect(g,.24,-.155,.16,.31,'#31494a');
  rect(g,.36,-.12,.043,.24,ink);
+ if(input)rect(g,.29,-.10,.035,.20,ink);
  const sign=input?-1:1;
  line(g,[[-sign*.075,-.10],[sign*.05,0],[-sign*.075,.10]],ink,.045);
  g.restore();
