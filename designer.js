@@ -40,11 +40,128 @@ function customList(){
    const actions=document.createElement('div');actions.className='customActions';
    const edit=document.createElement('button');edit.textContent='✎ Edit';edit.setAttribute('aria-label','Edit '+item.name);edit.onclick=()=>openDraft(copy(item));
    const play=document.createElement('button');play.textContent='▶ Play';play.setAttribute('aria-label','Play '+item.name);play.onclick=()=>{draft=copy(item);playDraft()};
-   actions.append(play,edit);card.append(map,label,actions);$('savedLevels').append(card);
+   const share=document.createElement('button');share.textContent='Share';share.setAttribute('aria-label','Share '+item.name);share.onclick=()=>openLevelCode(item);
+   actions.append(play,edit,share);card.append(map,label,actions);$('savedLevels').append(card);
    previewBoard(canvas,item.layout);
    const count=document.createElement('span');count.className='previewCount';count.textContent=item.layout.length+' pieces';map.append(count);
  }
 }
+const levelCodeDialog=$('levelCodeDialog');
+const levelCode=$('levelCode');
+const levelCodeStatus=$('levelCodeStatus');
+function openLevelCode(item){
+ levelCode.readOnly=!!item;
+ levelCode.value=item?encodeLevel(item):'';
+ levelCode.removeAttribute('aria-invalid');
+ levelCodeStatus.textContent='';
+ $('levelCodeTitle').textContent=item?'Share level':'Import level';
+ $('closeLevelCode').textContent=item?'Close':'Cancel';
+ $('submitLevelCode').textContent=item?'Copy code':'Import';
+ levelCodeDialog.showModal();
+ if(item)levelCode.select();
+}
+function encodeLevel({name,layout}){
+ const bytes=new TextEncoder().encode(JSON.stringify({name,layout}));
+ return btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));
+}
+function decodeLevel(input){
+ const code=input.replace(/\s/g,'');
+ const invalid=()=>new Error('Paste a valid Beamworks level code.');
+ if(!code||code.length>32768)throw invalid();
+ const bytes=Uint8Array.from(atob(code),char=>char.charCodeAt(0));
+ const {name,layout}=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(typeof name!=='string'||!name.trim()||name.length>48||!Array.isArray(layout)||layout.length>W*H)throw invalid();
+
+ const inRange=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
+ const used=new Set();
+ function reserve(x,y){
+   const cell=y*W+x;
+   if(!inRange(x,0,W-1)||!inRange(y,0,H-1)||used.has(cell))throw invalid();
+   used.add(cell);
+ }
+ const pieces=layout.map(piece=>{
+   const {kind,x,y,turn,dir,color,input,endX,endY,axis,min,max,fuseX,fuseY}=piece;
+   if(typeof kind!=='string'||!Object.hasOwn(componentLabels,kind))throw invalid();
+   const part={kind,x,y};
+   if(kind==='slider'){
+     if(axis!=='x'&&axis!=='y')throw invalid();
+     const position=part[axis],limit=axis==='x'?W:H;
+     if(!inRange(position,0,limit-1)||!inRange(min,0,position)||!inRange(max,position,limit-1))throw invalid();
+     for(let n=min;n<=max;n++)reserve(axis==='x'?n:x,axis==='y'?n:y);
+     Object.assign(part,{axis,min,max});
+   }else reserve(x,y);
+   if(rotatable.includes(kind)||kind==='slider'){
+     if(turn!==undefined){
+       if(!inRange(turn,0,3))throw invalid();
+       part.turn=turn;
+     }
+   }
+   if(['emitter','wire','gate','shutter'].includes(kind)){
+     if(!inRange(dir,0,3))throw invalid();
+     part.dir=dir;
+   }
+   if(['emitter','receiver','ice','filter'].includes(kind)){
+     const tint=kind==='filter'&&color===undefined?glassTint(piece):color;
+     if(!inRange(tint,1,kind==='filter'?6:7))throw invalid();
+     part.color=tint;
+   }
+   if(kind==='wire'){
+     reserve(endX,endY);
+     if(!inRange(input,0,3))throw invalid();
+     Object.assign(part,{endX,endY,input});
+   }
+   if(kind==='bomb'&&(fuseX!==undefined||fuseY!==undefined)){
+     if(!inRange(fuseX,0,W-1)||!inRange(fuseY,0,H-1))throw invalid();
+     Object.assign(part,{fuseX,fuseY});
+   }
+   return part;
+ });
+ for(const part of pieces){
+   if(part.fuseX!==undefined&&!pieces.some(other=>other!==part&&other.kind==='bomb'&&other.x===part.fuseX&&other.y===part.fuseY))throw invalid();
+ }
+ return {name,layout:pieces};
+}
+$('importLevel').onclick=()=>openLevelCode();
+$('closeLevelCode').onclick=()=>levelCodeDialog.close();
+levelCode.oninput=()=>{
+ levelCode.removeAttribute('aria-invalid');
+ levelCodeStatus.textContent='';
+};
+$('levelCodeForm').onsubmit=async event=>{
+ event.preventDefault();
+ if(levelCode.readOnly){
+   const code=levelCode.value;
+   try{
+     await navigator.clipboard.writeText(code);
+     if(levelCodeDialog.open&&levelCode.readOnly&&levelCode.value===code)levelCodeStatus.textContent='Code copied.';
+   }catch{
+     if(levelCodeDialog.open&&levelCode.readOnly&&levelCode.value===code){
+       levelCode.focus();
+       levelCode.select();
+       levelCodeStatus.textContent='Copy the selected code with your device’s copy command.';
+     }
+   }
+   return;
+ }
+ let item;
+ try{
+   item=decodeLevel(levelCode.value);
+ }catch{
+   levelCode.setAttribute('aria-invalid','true');
+   levelCode.focus();
+   levelCodeStatus.textContent='Paste a valid Beamworks level code.';
+   return;
+ }
+ item.id=crypto.getRandomValues(new Uint32Array(4)).join('-');
+ try{
+   storeLevels([...savedLevels,item]);
+ }catch{
+   levelCodeStatus.textContent='Storage is unavailable. Try importing again.';
+   return;
+ }
+ levelCodeDialog.close();
+ customList();
+};
 function openDraft(value){
  draft=value;selected=null;tool='emitter';editDraft();
 }
@@ -68,8 +185,11 @@ function saveDraft(){
  const next=savedLevels.some(p=>p.id===draft.id)
    ? savedLevels.map(p=>p.id===draft.id?snapshot:p)
    : [...savedLevels,snapshot];
- try{localStorage.setItem('beamworks.custom',JSON.stringify(next));}
- catch{editorMessage('Storage is unavailable. Your level is still open for editing.');return}
+ try{storeLevels(next);}
+ catch{editorMessage('Storage is unavailable. Your level is still open for editing.');}
+}
+function storeLevels(next){
+ localStorage.setItem('beamworks.custom',JSON.stringify(next));
  savedLevels=next;
 }
 const onBoard=(x,y)=>x>=0&&x<W&&y>=0&&y<H;

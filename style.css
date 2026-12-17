@@ -183,3 +183,43 @@ header{pointer-events:none}header button{pointer-events:auto}
 /* Let the home scene fill the viewport behind the fixed navigation. */
 #menu{margin-top:calc(-1 * var(--nav-height))}
 #menu .arcade{min-height:100svh;padding-top:var(--nav-height)}
+header .tools{margin-left:auto}
+.navMenu{
+ display:inline-flex;align-items:center;gap:9px;padding:2px 10px 2px 2px;
+ border:0;border-radius:8px;background:transparent;color:#dbeae3;
+ font-size:14px;font-weight:750;line-height:1;
+}
+.navMenuArrow{
+ position:relative;display:grid;place-items:center;width:32px;height:32px;
+ border:1px solid #47615e;border-radius:8px;background:#1e3033;color:#bff097;
+}
+.navMenuArrow::before{
+ content:"";width:6px;height:6px;border-left:2px solid;border-bottom:2px solid;
+ transform:translateX(-3px) rotate(45deg);
+}
+.navMenuArrow::after{
+ content:"";position:absolute;width:12px;height:2px;background:currentColor;border-radius:1px;
+}
+.navMenu:hover{background:#243939;color:#eeffdf}
+.navMenu:hover .navMenuArrow{border-color:#83ad72;color:#dbffbb}
+.navMenu:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.collectionTitle{flex-wrap:wrap}
+#importLevel{margin-left:auto}
+.customActions{flex-wrap:wrap}
+#levelCodeDialog{
+ width:min(440px,calc(100% - 24px));padding:20px;
+ background:#203233;color:inherit;border:1px solid #627c70;border-radius:15px;
+ box-shadow:0 10px 50px #0008;
+}
+#levelCodeDialog::backdrop{background:#0a181bc9}
+#levelCodeDialog h2{font-size:26px;margin-bottom:16px}
+#levelCodeDialog label{display:block;margin-bottom:6px;font-weight:650}
+#levelCode{
+ display:block;width:100%;padding:10px;resize:vertical;
+ background:#15262a;color:inherit;border:1px solid #627c70;border-radius:8px;
+ font:14px/1.5 ui-monospace,monospace;
+}
+#levelCode:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#levelCode[aria-invalid=true]{border-color:#ffad91}
+#levelCodeStatus{margin:6px 0 0;min-height:1.5em;color:#ccdad7;font-size:14px}
+.levelCodeActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
