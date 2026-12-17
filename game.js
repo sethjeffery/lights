@@ -2,12 +2,25 @@
 const $=id=>document.getElementById(id);
 const W=14,H=8,half=Math.PI/2;
 const colors=['#263739','#ff695e','#91f594','#ffdb70','#78b0ff','#ff9bde','#76e8eb','#fff6e8'];
-const rotatable=['mirror','splitter','prism','filter'];
+const rotatable=['mirror','splitter','prism'];
 const names={slider:'Track mirror',motor:'Motorised mirror',gate:'Powered shutter',ice:'Ice barrier',bomb:'Explosive'};
 let customPuzzle=null;
 const activePuzzle=()=>customPuzzle||puzzles[level];
 let level=0,parts=[],screen='menu',state='play',elapsed=0,hold=0,previous=0,view={},rays=[],powered=false,particles=[],drag=null;
-let cleared=[];try{const saved=localStorage.beamworks3 ? JSON.parse(localStorage.beamworks3) : JSON.parse(localStorage.beamworks2||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<14).map(i=>i*8);if(Array.isArray(saved))cleared=saved}catch{}
+let cleared=[];
+try{
+ const current=localStorage.beamworks4;
+ const previous=localStorage.beamworks3;
+ const saved=JSON.parse(current||previous||localStorage.beamworks2||'[]');
+ if(Array.isArray(saved)){
+   cleared=saved.filter(i=>Number.isInteger(i)&&i>=0&&i<(current||previous?112:14));
+   if(!current)cleared=cleared.map(i=>{
+     const oldChapter=previous?Math.floor(i/8):i;
+     return chapterOrder.indexOf(oldChapter)*8+(previous?i%8:0);
+   });
+ }
+}catch{}
+
 function prepare(list){return list.map((p,id)=>({...p,id,x:p.x+.5,y:p.y+.5,angle:p.turn||0,goal:p.turn||0,destX:p.x+.5,destY:p.y+.5,step:1,light:0,heat:0,open:0}))}
 const demo=[source(1,6,7),mirror(3,6,1),mirror(3,3,1),tile('prism',6,3),mirror(6,1,1),target(11,1,1),target(12,3,2),mirror(6,7),target(11,7,4),block(7,5),block(8,5)];
 // Ray directions remain continuous during a turn. A settled grid ray hits the centre of each optic.
@@ -34,7 +47,7 @@ function trace(){
  case 'ice':p.light|=c;if(c&(p.color||7))p.energy+=power;break;
  case 'mirror':case 'slider':case 'motor':send(refl);break;
  case 'splitter':send(a,c,power/2);send(refl,c,power/2);break;
- case 'filter':{const filtered=c&[1,2,4][Math.round(p.angle)%3];if(filtered)send(a,filtered);break}
+ case 'filter':{const filtered=c&glassTint(p);if(filtered)send(a,filtered);break}
  case 'prism':for(let j=0;j<3;j++)if(c&(1<<j))send((p.angle+j-1)*half,1<<j,power/3);break;
  case 'wire':if(!hit.exit&&hit.side<.18&&Math.cos(a-(p.input||0)*half)>.98){p.light|=c;send(p.dir*half,c,power,p.endX+.5,p.endY+.5)}break;
  }}
@@ -257,15 +270,25 @@ function optical(g,p){if(p.gone)return;g.save();g.translate(p.x,p.y);
  rect(g,-.38,-.32,.76,.68,'#101e22',.14);rect(g,-.38,-.36,.76,.65,k==='receiver'?'#aa7e58':'#647778',.14);rect(g,-.33,-.31,.66,.55,'#344647',.1);
  dot(g,0,-.025,.265,'#112026');dot(g,0,-.025,.222,k==='sensor'?'#e6b261':c);dot(g,0,-.025,.17,'#1d3032');dot(g,0,-.025,.11,colors[p.light]);if(k==='sensor')line(g,[[-.08,.06],[0,-.1],[.08,.06]],'#f8c67a');}
  if(k==='emitter'){g.rotate((p.dir||0)*half);rect(g,-.42,-.27,.67,.54,'#aa7e58');rect(g,-.36,-.21,.51,.42,'#263739');rect(g,.14,-.17,.22,.34,'#637575');rect(g,.31,-.14,.075,.28,c);for(const x of [-.26,-.10])line(g,[[x,-.10],[x+.10,0],[x,.10]],c,.05)}
- if(['mirror','slider','motor','splitter','filter','prism'].includes(k)){
+ if(['mirror','slider','motor','splitter','prism'].includes(k)){
  rect(g,-.39,-.36,.78,.76,'#111e20',.13);rect(g,-.39,-.4,.78,.75,'#3c5051',.12);rect(g,-.35,-.36,.7,.67,'#273a3d',.1);dot(g,0,-.02,.26,'#18282b');dot(g,0,-.02,.19,'#495e62');
- g.save();g.rotate(k==='filter'?p.angle*Math.PI*2/3:(p.angle+(k==='prism'?0:.5))*half);
+ g.save();g.rotate((p.angle+(k==='prism'?0:.5))*half);
  if(k==='prism'){poly(g,[[-.29,-.33],[.37,0],[-.29,.33]],'#83acbe');poly(g,[[-.24,-.27],[.26,0],[-.1,.045]],'#dafaff');poly(g,[[-.24,.27],[.26,0],[-.1,.045]],'#b89ed4')}
- else if(k==='filter'){dot(g,0,0,.28,'#839294');dot(g,0,0,.21,colors[[1,2,4][Math.round(p.angle)%3]]);line(g,[[0,-.28],[0,-.16]],'#fff')}
+
  else{rect(g,-.43,-.055,.86,.15,'#304950');rect(g,-.43,-.10,.86,.12,k==='splitter'?'#c4a6ec':'#80d6db');line(g,[[-.37,-.08],[.37,-.08]],'#e3ffff',.028);if(k==='splitter')for(let x=-.34;x<.4;x+=.13)line(g,[[x,0],[x+.05,-.08]],'#685285',.035)}
  g.restore();if(k==='motor')dot(g,.28,.23,.056,powered?'#bdfd87':'#deae65');}
  if(k==='bomb'&&p.heat){g.scale(1+p.heat*.34,1+p.heat*.34);g.shadowColor='#ff382a';g.shadowBlur=8+p.heat*35;}
  if(k==='block'||k==='bomb'){rect(g,-.41,-.35,.82,.76,'#101e20');rect(g,-.41,-.4,.82,.75,k==='bomb'?'#995342':'#a47b58');rect(g,-.33,-.32,.66,.57,k==='bomb'?(p.heat?'#ad4034':'#53312e'):'#654838');if(k==='bomb'){poly(g,[[0,-.23],[.25,.18],[-.25,.18]],'#ffbc78');line(g,[[0,-.12],[0,.06]],'#5a322a',.055);dot(g,0,.12,.03,'#5a322a')}else for(const x of [-.23,.23])for(const y of [-.22,.16])dot(g,x,y,.028,'#859595')}
+ if(k==='filter'){
+ const tint=colors[glassTint(p)], corners=[[-.39,-.29],[.28,-.36],[.39,-.24],[.36,.30],[-.30,.36],[-.40,.23]];
+ g.shadowBlur=0;
+ poly(g,corners,tint+'42');
+ line(g,[...corners,corners[0]],tint+'de',.035);
+ poly(g,[corners[0],corners[1],[.15,.29],[-.04,.31]],tint+'35');
+ line(g,[[-.29,.11],[-.08,-.21],[.04,-.22]],'#ffffff99',.027);
+ line(g,[[.14,.24],[.30,.02]],tint+'ac',.023);
+ for(const x of [-.32,.31])rect(g,x-.055,.27,.11,.07,'#425050',.018);
+ }
  if(k==='ice'){g.globalAlpha=1-.5*p.heat;poly(g,[[-.4,-.2],[-.24,-.39],[.29,-.35],[.41,-.12],[.33,.34],[-.32,.37]],colors[p.color||7]+'ab');line(g,[[-.24,-.36],[-.1,-.06],[.13,.02],[.02,.33]],'#e7ffff',.048);line(g,[[-.10,-.06],[.28,-.32]],'#bff8fc')}
  if(k==='gate'||k==='shutter'){g.rotate((p.dir||0)*half);rect(g,-.36,-.38,.72,.12,'#a9b9ad');rect(g,-.36,.26,.72,.12,'#a9b9ad');g.save();g.beginPath();g.rect(-.35,-.29,.7,.55);g.clip();g.translate(0,-p.open*.6);rect(g,-.34,-.29,.68,.55,'#ac9664');for(let y=-.24;y<.24;y+=.15)line(g,[[-.3,y],[.3,y]],'#5c5443',.07);g.restore()}
  if(k==='wire'){
@@ -370,7 +393,7 @@ function bindRail(btn,p){const position=()=>Math.floor(p.axis==='x'?p.destX:p.de
  btn.onpointerup=()=>{if(drag?.id===p.id&&!drag.moved)bump();drag=null};btn.onpointercancel=()=>drag=null;
 }
 function overlay(title,text,label,action){$('message').removeAttribute('aria-label');$('backMenu').hidden=state!=='won'||!!customPuzzle||level===puzzles.length-1;$('overlay').dataset.mode=state;$('message').textContent=title;$('detail').textContent=text;$('action').textContent=label;$('action').onclick=action;$('overlay').hidden=false;$('inputs').inert=true;$('action').focus()}
-function finish(win){labAudio.quiet();state=win?'won':'lost';if(win){for(const p of parts)if(p.kind==='receiver')burst(p.x,p.y,p.color);if(!customPuzzle){if(!cleared.includes(level))cleared.push(level);try{localStorage.beamworks3=JSON.stringify(cleared)}catch{}}}
+function finish(win){labAudio.quiet();state=win?'won':'lost';if(win){for(const p of parts)if(p.kind==='receiver')burst(p.x,p.y,p.color);if(!customPuzzle){if(!cleared.includes(level))cleared.push(level);try{localStorage.beamworks4=JSON.stringify(cleared)}catch{}}}
  if(win)labAudio.play('win');
  if(customPuzzle){overlay(win?'Brilliant!':'Charge triggered',win?'':'A wooden emitter or receiver was destroyed.','Back to designer',()=>editDraft());if(win)celebrateTitle();return}
  overlay(win?['Brilliant!','Nicely done!','Spot on!'][level%3]:'Charge triggered',win?'':'A wooden emitter or receiver was destroyed.',win?(level===puzzles.length-1?'Main menu':'Next level →'):'Try again',()=>win&&level===puzzles.length-1?mainMenu():start(win?level+1:level,win));if(win)celebrateTitle()}

@@ -1,6 +1,6 @@
 const componentLabels={
  emitter:'Emitter', receiver:'Receiver', mirror:'Mirror', splitter:'Splitter', prism:'Prism',
- slider:'Track mirror', filter:'Filter', wire:'Optical fibre', block:'Wooden block', ice:'Ice',
+ slider:'Track mirror', filter:'Stained glass', wire:'Optical fibre', block:'Wooden block', ice:'Ice',
  bomb:'Charge', sensor:'Light sensor', gate:'Powered shutter', shutter:'Moving shutter', motor:'Motorised mirror'
 };
 const colorLabels=['','Red','Green','Yellow','Blue','Magenta','Cyan','White'];
@@ -176,7 +176,9 @@ function paintProperties(){
  if(p.kind==='wire'){
    button('↻ Input',()=>p.input=(p.input+1)%4);button('↻ Output',()=>p.dir=(p.dir+1)%4);
  }
- if(p.color)choice('Light colour',colorLabels.slice(1).map((name,i)=>[i+1,name]),p.color,value=>p.color=Number(value));
+ if(p.kind==='filter'){
+   choice('Glass tint',colorLabels.slice(1,7).map((name,i)=>[i+1,name]),glassTint(p),value=>p.color=Number(value));
+ }else if(p.color)choice('Light colour',colorLabels.slice(1).map((name,i)=>[i+1,name]),p.color,value=>p.color=Number(value));
  if(p.kind==='slider'){
    button('↔ Track axis',()=>{p.axis=p.axis==='x'?'y':'x';p.min=p.max=p[p.axis]});
    for(const [key,label] of [['min','Track start'],['max','Track end']]){
@@ -200,7 +202,7 @@ function canRotate(p){return rotatable.includes(p.kind)||['slider','emitter','ga
 function rotatePiece(p){
  if(['emitter','gate','shutter'].includes(p.kind))p.dir=(p.dir+1)%4;
  else if(p.kind==='wire')p.input=(p.input+1)%4;
- else if(canRotate(p))p.turn=((p.turn||0)+1)%(p.kind==='filter'?3:4);
+ else if(canRotate(p))p.turn=((p.turn||0)+1)%4;
 }
 function rotateSelection(part,handle){
  if(handle==='exit')part.dir=(part.dir+1)%4;

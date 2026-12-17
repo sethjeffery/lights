@@ -1,11 +1,12 @@
 // The chapter plate uses the same instruments as the playable board.
-const exhibits = [
+const chapterExhibits = [
  ['mirror','#9ae5dc'], ['block','#e2b579'], ['splitter','#cea3f8'],
  ['receiver','#f7dc7b'], ['prism','#a3c8ff'], ['slider','#e6b58b'],
  ['filter','#d9a9ed'], ['wire','#e6bd82'], ['bomb','#ffa78c'],
  ['ice','#9bdce9'], ['sensor','#e0c781'], ['motor','#accae8'],
  ['shutter','#eac78c'], ['emitter','#cbef94']
 ];
+const exhibits=chapterOrder.map(index=>chapterExhibits[index]);
 let browsingChapter=0;
 function library(){
  show('library');
@@ -59,11 +60,11 @@ function drawExhibit(){
    }else{
      beam([[-2.7,0],[0,0]],kind==='prism'||kind==='filter'?'#fff4df':accent);
      if(['mirror','motor','slider','splitter'].includes(kind))beam([[0,0],[0,-1.3]],accent);
-     if(['splitter','filter','emitter'].includes(kind))beam([[0,0],[2.7,0]],kind==='filter'?colors[2]:accent);
+     if(['splitter','filter','emitter'].includes(kind))beam([[0,0],[2.7,0]],kind==='filter'?colors[3]:accent);
      if(kind==='prism')[-1,0,1].forEach((n,i)=>beam([[0,0],[2.7,n*.85]],colors[1<<i]));
      if(kind==='receiver')beam([[-1.8,1],[0,0]],colors[2]);
      if(kind==='slider')line(g,[[-1.3,.16],[1.3,.16]],'#85968a',.11);
-     optical(g,{kind,x:0,y:0,angle:1,dir:0,heat:0,light:0,color:kind==='receiver'?3:2,open:.35});
+     optical(g,{kind,x:0,y:0,angle:1,dir:0,heat:0,light:0,color:kind==='receiver'||kind==='filter'?3:2,open:.35});
    }
  });
 }
